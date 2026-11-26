@@ -339,27 +339,23 @@ pub fn main_debug_identifier(readcap: &ImmutableReadCap) -> Result<(), MagicCapE
 /// "mcap debug info"
 pub fn main_debug_info(
     readcap: &ImmutableReadCap,
-    catalogs: &mut Vec<Box<dyn ImmutableCatalog<'_>>>,
+    catalogs: &Vec<Box<dyn ImmutableCatalog>>,
 ) -> Result<(), MagicCapError> {
     for catalog in catalogs {
         let id: ImmutableIdentifier = (readcap).into();
-        if let Ok(imm) = catalog.load(&id) {
-            let meta = imm.metadata;
-            println!(" identifier: {id}");
-            println!(" block-size: {}", meta.block_size);
-            println!("      bytes: {}", meta.size);
-            println!("     blocks: {}", meta.blocks);
-            println!("encrypted metadata:");
-            let secret_meta = meta.secret_metadata(readcap);
-            for (k, v) in secret_meta.data {
-                println!("  {k:>20}: {v}");
-            }
-            return Ok(());
+        let imm = catalog.load(&id)?;
+        let meta = imm.metadata;
+        println!(" identifier: {id}");
+        println!(" block-size: {}", meta.block_size);
+        println!("      bytes: {}", meta.size);
+        println!("     blocks: {}", meta.blocks);
+        println!("encrypted metadata:");
+        let secret_meta = meta.secret_metadata(readcap);
+        for (k, v) in secret_meta.data {
+            println!("  {k:>20}: {v}");
         }
     }
-    Err(MagicCapError::GenericError(
-        "Couldn't find cap in any catalog".to_string(),
-    ))
+    Ok(())
 }
 
 pub struct AnthologyEntry {
