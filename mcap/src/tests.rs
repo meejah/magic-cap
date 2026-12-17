@@ -1,6 +1,6 @@
 #[cfg(test)]
 pub mod test {
-    use crate::{main_decrypt, main_encrypt, main_reduce, main_verify};
+    use crate::{BothCaps, main_decrypt, main_encrypt, main_reduce, main_verify};
     use magic_cap::ImmutableReadCap;
     use magic_cap::err::MagicCapError;
     use proptest::prelude::*;
@@ -66,7 +66,7 @@ pub mod test {
             // confirm that "decrypt" can turn back into plaintext
             let immutable_read_cap = ImmutableReadCap::from_str(capstr).unwrap();
             // XXX why does this test pass? The println at the top certainly runs! Something is wrong here!
-            main_decrypt(&immutable_read_cap, &catalogs, &Some(round.clone())).unwrap();
+            main_decrypt(&BothCaps::Immutable(immutable_read_cap), &mut catalogs, &Some(round.clone())).unwrap();
 
             let mut og = String::new();
             let mut other = String::new();

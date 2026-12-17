@@ -222,25 +222,23 @@ use tracing::debug;
 // (or at least, "the blog post" on this would start with storing everything in the cap-string)
 // ...thus motivating the "store on server" part as mere optimization
 
-
 /// needs better name. this is all the data we need about a Mutable
 /// which in Tahoe gets stored on the server
-pub struct MutableMetadata { // arg better name please
-    version: u8,  // so we can change whats in here -- version of this data (only 0 to start) .. or do we lean on 0 in "mcap0"
+pub struct MutableMetadata {
+    // arg better name please
+    version: u8, // so we can change whats in here -- version of this data (only 0 to start) .. or do we lean on 0 in "mcap0"
     sequence_number: u64, // increases on new versions of the data
     initialization_vector: [u8; 16],
     share_data: [u8; 73], // AES-CTR encrypted version of "iv + ImmutableReadCap" using read_key. FIXME: correct size
     root_hash: [u8; 32],
-    signature: [u8; (2048/8)], // RSA signature in Tahoe. this signs [seq, root_hash, iv]
-    verification_key: [u8; (2048/8)], // RSA public key in Tahoe
-    encrypted_private_key: [u8; (2048/8)],
+    signature: [u8; (2048 / 8)], // RSA signature in Tahoe. this signs [seq, root_hash, iv]
+    verification_key: [u8; (2048 / 8)], // RSA public key in Tahoe
+    encrypted_private_key: [u8; (2048 / 8)],
 }
-
 
 // privacy:
 // we leak:
 //  - how many versions exist (to the server, and anyone observing a storage-index nee identifier)
-
 
 #[derive(Clone, Debug)]
 pub struct MutableReadCap {
@@ -267,9 +265,7 @@ impl std::convert::From<&MutableReadCap> for MutableIdentifier {
         storage_index.copy_from_slice(
             &tagged_hash::<32>(b"mutable_readkey_to_storage_index_v1", &readcap.read_key)[0..16],
         );
-        MutableIdentifier {
-            storage_index
-        }
+        MutableIdentifier { storage_index }
     }
 }
 
@@ -287,14 +283,12 @@ impl std::convert::From<&MutableWriteCap> for MutableReadCap {
     }
 }
 
-
 pub trait MutablePublisher {
     fn insert_mutable(
         &mut self,
         contents: &ImmutableReadCap,
     ) -> Result<MutableWriteCap, MagicCapError>;
 }
-
 
 /// mutable write-cap strings look like "mcap0w{write-key}{verifier-hash}"
 impl std::convert::TryFrom<&str> for MutableWriteCap {
@@ -317,7 +311,6 @@ impl std::convert::TryFrom<&str> for MutableWriteCap {
     }
 }
 
-
 /// mutable read-cap strings look like "mcap0m{read-key}{verifier-hash}"
 impl std::convert::TryFrom<&str> for MutableReadCap {
     type Error = MagicCapError;
@@ -339,7 +332,6 @@ impl std::convert::TryFrom<&str> for MutableReadCap {
     }
 }
 
-
 /// mutable write-cap strings look like "mcap0w{write-key}{verifier-hash}"
 impl Display for MutableWriteCap {
     fn fmt(&self, f: &mut Formatter) -> std::fmt::Result {
@@ -351,7 +343,6 @@ impl Display for MutableWriteCap {
         Ok(())
     }
 }
-
 
 /// mutable read-cap strings look like "mcap0m{read-key}{verifier-hash}"
 impl Display for MutableReadCap {

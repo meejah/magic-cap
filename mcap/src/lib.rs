@@ -107,7 +107,6 @@ use magic_cap::{
     ImmutableReadCap, ImmutableVerifier, ImmutableVerifyCap, ReadCap,
 };
 use std::collections::HashMap;
-use magic_cap::mutable::{MutableWriteCap, MutableReadCap};
 use std::io::prelude::*;
 use std::path::{Path, PathBuf};
 
